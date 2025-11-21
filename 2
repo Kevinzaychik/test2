@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密撕卡托尼克大学学生论坛</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #ffffff;
+            color: #333333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333333;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #e0e0e0;
+            background-color: #ffffff;
+            color: #333333;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: #f8f8f8;
+        }
+        
+        .btn-primary {
+            background-color: #f5f5f5;
+        }
+        
+        /* 主要内容区 */
+        main {
+            padding: 30px 0;
+        }
+        
+        .forum-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+        
+        /* 帖子列表 */
+        .posts-section {
+            background-color: #ffffff;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .post-card {
+            background-color: #ffffff;
+            border: 1px solid #f0f0f0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+        
+        .post-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .post-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333333;
+            text-decoration: none;
+        }
+        
+        .post-title:hover {
+            text-decoration: underline;
+        }
+        
+        .post-meta {
+            font-size: 14px;
+            color: #888888;
+        }
+        
+        .post-content {
+            margin-bottom: 15px;
+            color: #555555;
+        }
+        
+        .post-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #888888;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #888888;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-btn:hover {
+            color: #555555;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            background-color: #ffffff;
+        }
+        
+        .sidebar-section {
+            background-color: #ffffff;
+            border: 1px solid #f0f0f0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-title {
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .category-list {
+            list-style: none;
+        }
+        
+        .category-item {
+            margin-bottom: 10px;
+        }
+        
+        .category-link {
+            color: #555555;
+            text-decoration: none;
+        }
+        
+        .category-link:hover {
+            color: #333333;
+            text-decoration: underline;
+        }
+        
+        /* 发帖模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: #ffffff;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888888;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            background-color: #ffffff;
+        }
+        
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* 页脚 */
+        footer {
+            background-color: #ffffff;
+            border-top: 1px solid #f0f0f0;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            text-align: center;
+            color: #888888;
+            font-size: 14px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .forum-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">密撕卡托尼克大学学生论坛</div>
+                <div class="user-actions">
+                    <button class="btn" id="loginBtn">登录</button>
+                    <button class="btn" id="registerBtn">注册</button>
+                    <button class="btn btn-primary" id="newPostBtn">发帖</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main>
+        <div class="container">
+            <div class="forum-container">
+                <!-- 帖子列表 -->
+                <div class="posts-section">
+                    <h2 class="section-title">最新帖子</h2>
+                    
+                    <!-- 帖子卡片示例 -->
+                    <div class="post-card">
+                        <div class="post-header">
+                            <a href="#" class="post-title">关于下学期课程选择的建议</a>
+                            <div class="post-meta">计算机科学学院</div>
+                        </div>
+                        <div class="post-content">
+                            <p>大家好，我是大三的学长。最近很多同学询问关于下学期课程选择的问题，这里给大家一些建议...</p>
+                        </div>
+                        <div class="post-footer">
+                            <div class="post-author">发布者: 张三</div>
+                            <div class="post-actions">
+                                <button class="action-btn">
+                                    <span>👍</span> 12
+                                </button>
+                                <button class="action-btn">
+                                    <span>💬</span> 5
+                                </button>
+                                <button class="action-btn">
+                                    <span>👁️</span> 128
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="post-card">
+                        <div class="post-header">
+                            <a href="#" class="post-title">寻找学习小组 - 高级算法课程</a>
+                            <div class="post-meta">信息工程学院</div>
+                        </div>
+                        <div class="post-content">
+                            <p>有同学愿意一起组建高级算法课程的学习小组吗？我们可以每周固定时间讨论作业和项目...</p>
+                        </div>
+                        <div class="post-footer">
+                            <div class="post-author">发布者: 李四</div>
+                            <div class="post-actions">
+                                <button class="action-btn">
+                                    <span>👍</span> 8
+                                </button>
+                                <button class="action-btn">
+                                    <span>💬</span> 3
+                                </button>
+                                <button class="action-btn">
+                                    <span>👁️</span> 76
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="post-card">
+                        <div class="post-header">
+                            <a href="#" class="post-title">校园文化活动征集建议</a>
+                            <div class="post-meta">学生会</div>
+                        </div>
+                        <div class="post-content">
+                            <p>各位同学，学生会计划在下个月举办一系列校园文化活动，现向全体同学征集活动建议...</p>
+                        </div>
+                        <div class="post-footer">
+                            <div class="post-author">发布者: 王五</div>
+                            <div class="post-actions">
+                                <button class="action-btn">
+                                    <span>👍</span> 15
+                                </button>
+                                <button class="action-btn">
+                                    <span>💬</span> 7
+                                </button>
+                                <button class="action-btn">
+                                    <span>👁️</span> 94
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 侧边栏 -->
+                <div class="sidebar">
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">论坛分类</h3>
+                        <ul class="category-list">
+                            <li class="category-item"><a href="#" class="category-link">学术讨论</a></li>
+                            <li class="category-item"><a href="#" class="category-link">课程交流</a></li>
+                            <li class="category-item"><a href="#" class="category-link">校园生活</a></li>
+                            <li class="category-item"><a href="#" class="category-link">社团活动</a></li>
+                            <li class="category-item"><a href="#" class="category-link">就业指导</a></li>
+                            <li class="category-item"><a href="#" class="category-link">二手交易</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">热门帖子</h3>
+                        <ul class="category-list">
+                            <li class="category-item"><a href="#" class="category-link">图书馆开放时间调整通知</a></li>
+                            <li class="category-item"><a href="#" class="category-link">计算机系实习经验分享会</a></li>
+                            <li class="category-item"><a href="#" class="category-link">关于食堂菜品的问卷调查</a></li>
+                            <li class="category-item"><a href="#" class="category-link">期末复习资料共享</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">论坛规则</h3>
+                        <p style="font-size: 14px; color: #666;">
+                            1. 尊重他人，文明交流<br>
+                            2. 禁止发布违法信息<br>
+                            3. 禁止人身攻击<br>
+                            4. 发帖请选择合适分类<br>
+                            5. 遵守学校相关规定
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 发帖模态框 -->
+    <div class="modal" id="postModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">发布新帖子</h3>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="postForm">
+                <div class="form-group">
+                    <label class="form-label" for="postTitle">标题</label>
+                    <input type="text" id="postTitle" class="form-input" placeholder="请输入帖子标题" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="postCategory">分类</label>
+                    <select id="postCategory" class="form-select" required>
+                        <option value="">请选择分类</option>
+                        <option value="academic">学术讨论</option>
+                        <option value="course">课程交流</option>
+                        <option value="campus">校园生活</option>
+                        <option value="club">社团活动</option>
+                        <option value="career">就业指导</option>
+                        <option value="trade">二手交易</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="postContent">内容</label>
+                    <textarea id="postContent" class="form-textarea" placeholder="请输入帖子内容" required></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn" id="cancelPostBtn">取消</button>
+                    <button type="submit" class="btn btn-primary">发布</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>密撕卡托尼克大学学生论坛 &copy; 2023 版权所有</p>
+                <p>联系我们: forum@miskatonic-university.edu | 服务条款 | 隐私政策</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 获取DOM元素
+        const newPostBtn = document.getElementById('newPostBtn');
+        const postModal = document.getElementById('postModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelPostBtn = document.getElementById('cancelPostBtn');
+        const postForm = document.getElementById('postForm');
+        
+        // 显示发帖模态框
+        newPostBtn.addEventListener('click', () => {
+            postModal.style.display = 'flex';
+        });
+        
+        // 关闭发帖模态框
+        function closeModal() {
+            postModal.style.display = 'none';
+            postForm.reset();
+        }
+        
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelPostBtn.addEventListener('click', closeModal);
+        
+        // 点击模态框外部关闭
+        window.addEventListener('click', (e) => {
+            if (e.target === postModal) {
+                closeModal();
+            }
+        });
+        
+        // 处理表单提交
+        postForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // 在实际应用中，这里应该发送数据到服务器
+            // 这里只是模拟提交成功
+            alert('帖子发布成功！');
+            closeModal();
+        });
+        
+        // 点赞功能
+        const likeButtons = document.querySelectorAll('.action-btn');
+        likeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const countElement = this.querySelector('span').nextSibling;
+                if (countElement) {
+                    let count = parseInt(countElement.textContent.trim());
+                    count++;
+                    countElement.textContent = ` ${count}`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
